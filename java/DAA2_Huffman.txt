@@ -1,0 +1,93 @@
+DAA 2: Huffman encoding (greedy)
+============================================================
+
+AIM
+Build optimal prefix codes for characters from their frequencies, using a greedy strategy.
+
+MEMORY HOOK
+  1. A Node holds a char, its freq, and left and right children.
+  2. Put every character into a min-heap (PriorityQueue) ordered by freq.
+  3. While size > 1: take the 2 smallest and join them under a new node with freq = sum.
+  4. Walk the tree: left adds 0, right adds 1. At a leaf, print the code.
+
+CODE (Huffman.java)
+------------------------------------------------------------
+import java.util.PriorityQueue;
+
+class Node {
+    char ch;
+    int freq;
+    Node left, right;
+
+    Node(char ch, int freq, Node left, Node right) {
+        this.ch = ch;
+        this.freq = freq;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+public class Huffman {
+    static void printCodes(Node root, String code) {
+        if (root == null) return;
+        if (root.left == null && root.right == null) {   // leaf = a real character
+            System.out.println(root.ch + " : " + code);
+            return;
+        }
+        printCodes(root.left, code + "0");
+        printCodes(root.right, code + "1");
+    }
+
+    public static void main(String[] args) {
+        char[] chars = {'a', 'b', 'c', 'd', 'e', 'f'};
+        int[] freq = {5, 9, 12, 13, 16, 45};
+
+        // min-heap on frequency
+        PriorityQueue<Node> pq = new PriorityQueue<>((x, y) -> x.freq - y.freq);
+        for (int i = 0; i < chars.length; i++)
+            pq.add(new Node(chars[i], freq[i], null, null));
+
+        // greedy: always join the two smallest
+        while (pq.size() > 1) {
+            Node left = pq.poll();
+            Node right = pq.poll();
+            pq.add(new Node('-', left.freq + right.freq, left, right));
+        }
+
+        System.out.println("Huffman codes:");
+        printCodes(pq.poll(), "");
+    }
+}
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Huffman codes:
+f : 0
+c : 100
+d : 101
+a : 1100
+b : 1101
+e : 111
+
+COMMON MISTAKES
+Use a comparator for a min-heap (x.freq − y.freq). Only leaves are real characters; internal nodes use '-'.
+
+VIVA QUESTIONS
+  Q1. Why is it greedy?
+      At every step it joins the two lowest-frequency nodes, the locally best choice, and that gives the optimal code.
+
+  Q2. Time complexity?
+      O(n log n). There are n−1 merges, and each heap operation is O(log n).
+
+  Q3. What is a prefix code?
+      No code is the prefix of another, so decoding is unambiguous.
+
+  Q4. Why do frequent characters get short codes?
+      They are merged last, so they sit near the root.
+
+  Q5. Data structure used?
+      A min-heap (PriorityQueue) and a binary tree.
+
+  Q6. Where is it used?
+      Compression formats such as ZIP/DEFLATE, JPEG and MP3.
+

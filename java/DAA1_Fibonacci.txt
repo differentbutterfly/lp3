@@ -1,0 +1,81 @@
+DAA 1: Fibonacci: recursive and non-recursive
+============================================================
+
+AIM
+Find the nth Fibonacci number two ways, and compare their time and space complexity.
+
+MEMORY HOOK
+  1. Base case: n ≤ 1 returns n.
+  2. Recursive: fib(n−1) + fib(n−2). Count the calls to show it explodes.
+  3. Iterative: keep a = 0, b = 1. Loop i = 2..n: c = a + b, a = b, b = c.
+  4. Print both answers with their complexity.
+
+CODE (Fibonacci.java)
+------------------------------------------------------------
+import java.util.Scanner;
+
+public class Fibonacci {
+    static int calls = 0;
+
+    // Recursive: time O(2^n), space O(n) for the call stack
+    static int fibRec(int n) {
+        calls++;
+        if (n <= 1) return n;
+        return fibRec(n - 1) + fibRec(n - 2);
+    }
+
+    // Non-recursive: time O(n), space O(1)
+    static int fibIter(int n) {
+        if (n <= 1) return n;
+        int a = 0, b = 1;
+        for (int i = 2; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter n: ");
+        int n = sc.nextInt();
+
+        System.out.print("Series: ");
+        for (int i = 0; i < n; i++) System.out.print(fibIter(i) + " ");
+        System.out.println();
+
+        System.out.println("Iterative F(" + n + ") = " + fibIter(n) + "   time O(n), space O(1)");
+        System.out.println("Recursive F(" + n + ") = " + fibRec(n) + "   time O(2^n), space O(n), calls = " + calls);
+    }
+}
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Enter n: 10
+Series: 0 1 1 2 3 5 8 13 21 34
+Iterative F(10) = 55   time O(n), space O(1)
+Recursive F(10) = 55   time O(2^n), space O(n), calls = 177
+
+COMMON MISTAKES
+Forgetting the base case causes a StackOverflowError. For large n (above 46), int overflows, so use long.
+
+VIVA QUESTIONS
+  Q1. Time complexity of recursive Fibonacci?
+      O(2ⁿ). Each call makes two more calls, and the same values are recomputed again and again.
+
+  Q2. Space complexity of recursive Fibonacci?
+      O(n), the maximum depth of the call stack.
+
+  Q3. Iterative complexity?
+      Time O(n), space O(1), because only two variables are kept.
+
+  Q4. How can recursion be made fast?
+      Memoization (top-down DP) stores each F(i) once, giving O(n) time and O(n) space.
+
+  Q5. Can it be faster than O(n)?
+      Yes, matrix exponentiation runs in O(log n).
+
+  Q6. What is the recurrence relation?
+      T(n) = T(n−1) + T(n−2) + O(1).
+

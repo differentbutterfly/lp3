@@ -1,0 +1,73 @@
+DAA 3: Fractional knapsack (greedy)
+============================================================
+
+AIM
+Fill a bag of given capacity for maximum value. Items can be broken into fractions.
+
+MEMORY HOOK
+  1. class Item: value, weight, and ratio = (double) value / weight.
+  2. Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio)): best ratio first (b before a = descending).
+  3. Loop: if capacity >= weight, take it all (total += value, capacity -= weight).
+  4. Otherwise take a part: total += ratio × capacity, then break.
+
+CODE (FractionalKnapsack.java)
+------------------------------------------------------------
+import java.util.Arrays;
+
+class Item {
+    int value, weight;
+    double ratio;
+
+    Item(int value, int weight) {
+        this.value = value;
+        this.weight = weight;
+        this.ratio = (double) value / weight;   // value per 1 kg
+    }
+}
+
+public class FractionalKnapsack {
+    public static void main(String[] args) {
+        Item[] items = { new Item(60, 10), new Item(100, 20), new Item(120, 30) };
+        int capacity = 50;
+
+        // greedy: best ratio first
+        Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio));
+
+        double total = 0;
+        for (Item it : items) {
+            if (capacity >= it.weight) {        // fits fully
+                total += it.value;
+                capacity -= it.weight;
+            } else {                            // take a part and stop
+                total += it.ratio * capacity;
+                break;
+            }
+        }
+        System.out.println("Maximum value = " + total);
+    }
+}
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Maximum value = 240.0
+(item 1 full: 60, item 2 full: 100, 20 kg of item 3: 6 × 20 = 80)
+
+COMMON MISTAKES
+Cast with (double) when computing the ratio, otherwise 120 / 30 style int division drops decimals. Writing a.ratio, b.ratio instead of b.ratio, a.ratio sorts lowest first and gives the wrong answer.
+
+VIVA QUESTIONS
+  Q1. Greedy choice?
+      Highest value per unit weight first.
+
+  Q2. Time complexity?
+      O(n log n) for sorting. The loop is O(n).
+
+  Q3. Fractional vs 0/1 knapsack?
+      Fractional allows parts and greedy is optimal. In 0/1 items are whole, greedy can fail, and you need DP, O(n·W).
+
+  Q4. Why does greedy work here?
+      Any unit of capacity is best filled with the highest ratio still available, and fractions let you fill it exactly.
+
+  Q5. Answer for values 60, 100, 120, weights 10, 20, 30, W = 50?
+      240: items 1 and 2 fully, plus 2/3 of item 3.
+

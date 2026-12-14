@@ -1,0 +1,94 @@
+DAA 4: 8 Queens with the first queen placed (backtracking)
+============================================================
+
+AIM
+The first queen is already on the board. Place the other 7 so that no two attack each other, using backtracking.
+
+MEMORY HOOK
+  1. Read the column of the first queen and set board[0][c] = 1.
+  2. solve(row): if row == 8 you're done. Try every col in this row.
+  3. isSafe checks only upward: the column, the up-left diagonal and the up-right diagonal.
+  4. Place, recurse to row+1, and if that fails remove the queen (backtrack).
+
+CODE (EightQueens.java)
+------------------------------------------------------------
+import java.util.Scanner;
+
+public class EightQueens {
+    static final int N = 8;
+    static int[][] board = new int[N][N];
+
+    // only rows above are filled, so check up, up-left and up-right
+    static boolean isSafe(int row, int col) {
+        for (int i = 0; i < row; i++)
+            if (board[i][col] == 1) return false;
+        for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)
+            if (board[i][j] == 1) return false;
+        for (int i = row - 1, j = col + 1; i >= 0 && j < N; i--, j++)
+            if (board[i][j] == 1) return false;
+        return true;
+    }
+
+    static boolean solve(int row) {
+        if (row == N) return true;                   // all 8 placed
+        for (int col = 0; col < N; col++) {
+            if (isSafe(row, col)) {
+                board[row][col] = 1;                 // place
+                if (solve(row + 1)) return true;
+                board[row][col] = 0;                 // backtrack
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Column of the first queen in row 0 (0-7): ");
+        int c = sc.nextInt();
+        board[0][c] = 1;                             // first queen is given
+
+        if (solve(1)) {
+            for (int[] r : board) {
+                for (int x : r) System.out.print(x == 1 ? "Q " : ". ");
+                System.out.println();
+            }
+        } else {
+            System.out.println("No solution");
+        }
+    }
+}
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Column of the first queen in row 0 (0-7): 0
+Q . . . . . . .
+. . . . Q . . .
+. . . . . . . Q
+. . . . . Q . .
+. . Q . . . . .
+. . . . . . Q .
+. Q . . . . . .
+. . . Q . . . .
+
+COMMON MISTAKES
+Start solve from row 1, not 0, because row 0 already holds the given queen. Remember board[row][col] = 0 when backtracking.
+
+VIVA QUESTIONS
+  Q1. What is backtracking?
+      Build the answer step by step, and undo the last step when it leads to a dead end.
+
+  Q2. Why check only up?
+      Rows below are still empty, because queens are placed row by row.
+
+  Q3. How many solutions does 8-queens have?
+      92 in total (12 distinct, ignoring rotations and reflections).
+
+  Q4. Time complexity?
+      O(N!) in the worst case, though pruning makes it much faster in practice.
+
+  Q5. Why one queen per row?
+      Two queens in the same row attack each other, so each row has exactly one.
+
+  Q6. Does every first position have a solution?
+      For N = 8, yes. Every column of row 0 leads to at least one solution.
+
