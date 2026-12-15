@@ -165,3 +165,20 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# get the first sol
+
+# def main():
+#     n = int(input("Enter N: "))
+
+#     board = [-1] * n
+
+#     if solve(board, 0, n):
+#         print(f"first solution for {n} queen board:")
+#         print_board(board, n)
+#     else:
+#         print(f"no solution for {n} queen board")
+
+
+# if __name__ == "__main__":
+#     main()
