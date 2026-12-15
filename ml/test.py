@@ -2,73 +2,70 @@ import pandas as pd
 import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
-from sklearn.metrics import accuracy_score,recall_score,precision_score,confusion_matrix
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score, mean_squared_error
 
+df = pd.read_csv("uber.csv")
+df = df.dropna()
 
-df = pd.read_csv("diabetes.csv")
+columns = [
+    "pickup_longitude",
+    "pickup_latitude",
+    "dropoff_longitude",
+    "dropoff_latitude",
+    "fare_amount"
+]
 
-print(df.head())
-print(df.columns)
-print(df.shape)
+for col in columns:
+    df[col] = pd.to_numeric(df[col], errors="coerce")
 
+df = df.dropna(subset=columns)
 
-col = ['Glucose','BloodPressure' , 'SkinThickness','Insulin','BMI']
-
-for c in col:
-    df[c] = df[c].replace(0,df[c].median())
-
-print("missing values, ",df.isnull().sum())
-
-X = df.drop('Outcome',axis=1)
-y = df['Outcome']
-
-x_train,x_test,y_train,y_test = train_test_split(X,y,test_size = 0.2,random_state = 42)
-
-scaler = StandardScaler()
-x_train = scaler.fit_transform(x_train)
-x_test = scaler.transform(x_test)
-
-k = int(input("enter no of k "))
-
-knn = KNeighborsClassifier(n_neighbors=k)
-knn.fit(x_train,y_train)
-y_pred = knn.predict(x_test)
-
-cm = confusion_matrix(y_test,y_pred)
-acc = accuracy_score(y_test,y_pred)
-
-print("confusin matrix = ",cm)
-print("accuracy  = ",acc)
-print("Error Rate:", round(1 - acc, 4))
-print("precision",round(precision_score(y_test,y_pred),4))
-print("recall_score",round(recall_score(y_test,y_pred),4))
-
-
-
-plt.figure(figsize=(5, 4))
-sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
-plt.title('Confusion Matrix')
-plt.xlabel('Predicted')
-plt.ylabel('Actual')
+sns.boxplot(x=df["fare_amount"])
 plt.show()
 
-kVal = range(1,21)
-acc = []
 
-for i in kVal:
+df = df[
+    (df["fare_amount"] > 0)
+    & (df["pickup_latitude"].between(40, 42))
+    & (df["dropoff_latitude"].between(40, 42))
+    & (df["pickup_longitude"].between(-75, -73))
+    & (df["dropoff_longitude"].between(-75, -73))
+]
 
-    model = KNeighborsClassifier(n_neighbors=i)
-    model.fit(x_train,y_train)
-    y_pred = model.predict(x_test)
-    acc.append(accuracy_score(y_test,y_pred))
+upper_limit = df["fare_amount"].quantile(0.99)
+df = df[df["fare_amount"] <= upper_limit]
 
+corr_matrix = df.corr(numeric_only=True)
+print("Correlation with fare_amount:\n", corr_matrix["fare_amount"].sort_values(ascending=False))
 
-plt.figure(figsize=(6, 4))
-plt.plot(kVal, acc, marker='o')
-plt.title('Accuracy vs k')
-plt.xlabel('k')
-plt.ylabel('Accuracy')
+plt.figure(figsize=(10, 6))
+sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", fmt=".2f")
+plt.title("Correlation Heatmap")
 plt.show()
+
+X = df[columns[:-1]]
+y = df["fare_amount"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+models = {
+    "Linear Regression": LinearRegression(),
+    "Random Forest": RandomForestRegressor(
+        n_estimators=50, random_state=42, n_jobs=-1
+    )
+}
+
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+    r2 = r2_score(y_test, predictions)
+    rmse = np.sqrt(mean_squared_error(y_test, predictions))
+
+    print("\n", name)
+    print("R2 Score:", round(r2, 3))
+    print("RMSE:", round(rmse, 3))
